@@ -21,6 +21,8 @@ const selectedType = ref('base')
 const selectedMethods = ref<string[]>(['blur', 'chroma'])
 const isCreating = ref(false)
 const showSchedule = ref(false)
+const tagInput = ref('')
+const tags = ref<string[]>([])
 
 const enablePublishAt = ref(false)
 const enableDecayStartAt = ref(false)
@@ -106,7 +108,8 @@ async function handleCreate() {
     title.value.trim(),
     content.value.trim(),
     pipeline,
-    schedule
+    schedule,
+    tags.value
   )
   
   setTimeout(() => {
@@ -120,6 +123,21 @@ function toggleMethod(methodId: string) {
     selectedMethods.value.push(methodId)
   } else {
     selectedMethods.value.splice(index, 1)
+  }
+}
+
+function addTag() {
+  const tag = tagInput.value.trim()
+  if (tag && !tags.value.includes(tag) && tags.value.length < 10) {
+    tags.value.push(tag)
+    tagInput.value = ''
+  }
+}
+
+function removeTag(tag: string) {
+  const index = tags.value.indexOf(tag)
+  if (index !== -1) {
+    tags.value.splice(index, 1)
   }
 }
 
@@ -200,6 +218,47 @@ function formatTime(offset: number): string {
             ></textarea>
             <p class="text-right text-gray-500 text-xs mt-1 font-vt323">
               {{ content.length }}/1000
+            </p>
+          </div>
+          
+          <div>
+            <label class="block font-vt323 text-diary-fresh mb-2">
+              > 标签 (可选，最多10个)
+            </label>
+            <div class="flex gap-2">
+              <input
+                v-model="tagInput"
+                type="text"
+                class="flex-1 bg-gray-800 border-2 border-gray-700 rounded px-4 py-2 text-white font-jetbrains outline-none focus:border-diary-fresh transition-colors"
+                placeholder="输入标签后按回车或点击添加..."
+                maxlength="20"
+                @keyup.enter="addTag"
+              />
+              <button
+                class="btn-pixel text-diary-fresh border-diary-fresh text-sm px-4"
+                :disabled="!tagInput.trim() || tags.length >= 10"
+                @click="addTag"
+              >
+                + 添加
+              </button>
+            </div>
+            <div v-if="tags.length > 0" class="flex flex-wrap gap-2 mt-3">
+              <span
+                v-for="tag in tags"
+                :key="tag"
+                class="inline-flex items-center gap-1 px-3 py-1 rounded text-sm font-vt323 bg-diary-fresh/10 text-diary-fresh border border-diary-fresh/30"
+              >
+                #{{ tag }}
+                <button
+                  class="ml-1 hover:text-red-400 transition-colors"
+                  @click="removeTag(tag)"
+                >
+                  ×
+                </button>
+              </span>
+            </div>
+            <p class="text-gray-500 text-xs mt-1 font-vt323">
+              {{ tags.length }}/10 标签，方便后续筛选和查找日记
             </p>
           </div>
           

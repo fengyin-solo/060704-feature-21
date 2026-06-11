@@ -227,6 +227,22 @@ function closeDeleteConfirm(e: Event) {
         </span>
       </div>
       
+      <div v-if="diary.tags && diary.tags.length > 0" class="mt-2 flex flex-wrap gap-1">
+        <span
+          v-for="tag in diary.tags.slice(0, 5)"
+          :key="tag"
+          class="px-1.5 py-0.5 rounded text-xs font-vt323 bg-purple-500/10 text-purple-400 border border-purple-500/20"
+        >
+          #{{ tag }}
+        </span>
+        <span
+          v-if="diary.tags.length > 5"
+          class="px-1.5 py-0.5 rounded text-xs font-vt323 text-gray-500"
+        >
+          +{{ diary.tags.length - 5 }}
+        </span>
+      </div>
+      
       <div v-if="isOwner" class="mt-2 pt-2 border-t border-gray-800">
         <button
           class="w-full btn-pixel text-red-500 border-red-500 text-xs opacity-60 hover:opacity-100 transition-opacity"

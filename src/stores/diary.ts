@@ -190,6 +190,7 @@ export const useDiaryStore = defineStore('diary', () => {
       text: string
       pipeline: string[]
       createdAtOffset: number
+      tags: string[]
     }>> = {
       '故障收藏家': [
         {
@@ -197,21 +198,24 @@ export const useDiaryStore = defineStore('diary', () => {
           type: 'loveLetter',
           text: '亲爱的你，今天是我们相识的第100天。阳光洒在窗台上，像你微笑时的弧度。我想把这一刻永远保存下来，虽然我知道，时间会带走一切。但至少，在这数字的世界里，我们的故事曾经鲜活过。',
           pipeline: ['blur', 'wave'],
-          createdAtOffset: 50
+          createdAtOffset: 50,
+          tags: ['爱情', '纪念', '阳光']
         },
         {
           title: '噩梦记录',
           type: 'nightmare',
           text: '昨晚又做了那个梦。无尽的走廊，闪烁的灯光，墙上的文字在我靠近时变成乱码。我跑啊跑，却始终找不到出口。醒来时，枕头已经湿透。我为什么要记录这些？也许记录本身就是一种解脱。',
           pipeline: ['garble', 'chroma', 'pixelate'],
-          createdAtOffset: 150
+          createdAtOffset: 150,
+          tags: ['梦境', '恐惧', '心理']
         },
         {
           title: '普通的一天',
           type: 'base',
           text: '今天天气很好。早上喝了一杯咖啡，看了几页书。下午去公园散步，看到一只猫在晒太阳。没有什么特别的事情发生，但这样平静的日子，也许就是幸福吧。',
           pipeline: ['blur', 'chroma'],
-          createdAtOffset: 30
+          createdAtOffset: 30,
+          tags: ['日常', '咖啡', '猫咪']
         }
       ],
       '时间旅人': [
@@ -220,21 +224,24 @@ export const useDiaryStore = defineStore('diary', () => {
           type: 'base',
           text: '我是时间旅人，在时间轴上漫步。今天我访问了2025年的春天，那里的樱花开得很美。我试图记录下这一刻，但我知道，这些文字最终也会在时间的长河中腐烂。',
           pipeline: ['wave', 'garble'],
-          createdAtOffset: 200
+          createdAtOffset: 200,
+          tags: ['旅行', '樱花', '春天']
         },
         {
           title: '写给未来的信',
           type: 'loveLetter',
           text: '致未来的我：当你读到这封信时，它可能已经面目全非。但请记住，写这封信时的心情是真挚的。时间会改变一切，但有些东西值得被铭记。',
           pipeline: ['blur', 'chroma'],
-          createdAtOffset: 100
+          createdAtOffset: 100,
+          tags: ['未来', '自省', '希望']
         },
         {
           title: '量子梦境',
           type: 'nightmare',
           text: '在量子的世界里，一切可能性同时存在。我梦见自己同时出现在过去和未来，所有的记忆交织在一起，变成了无法辨认的乱码。这就是数字存在的本质吗？',
           pipeline: ['pixelate', 'garble', 'wave'],
-          createdAtOffset: 800
+          createdAtOffset: 800,
+          tags: ['科幻', '梦境', '哲学']
         }
       ]
     }
@@ -292,7 +299,8 @@ export const useDiaryStore = defineStore('diary', () => {
             decayStartAt: null,
             autoArchiveAt: null
           },
-          decayStartTime: null
+          decayStartTime: null,
+          tags: content.tags
         }
         
         diaries.value.push(diary)
@@ -308,7 +316,8 @@ export const useDiaryStore = defineStore('diary', () => {
     title: string,
     text: string,
     pipeline: PipelineStep[] = [],
-    schedule: Partial<DiarySchedule> = {}
+    schedule: Partial<DiarySchedule> = {},
+    tags: string[] = []
   ): Diary {
     const now = globalTimeline.getTime()
     
@@ -342,7 +351,8 @@ export const useDiaryStore = defineStore('diary', () => {
       pipeline,
       isPublic: true,
       schedule: fullSchedule,
-      decayStartTime: fullSchedule.decayStartAt
+      decayStartTime: fullSchedule.decayStartAt,
+      tags
     }
     
     diaries.value.push(diary)
@@ -470,6 +480,28 @@ export const useDiaryStore = defineStore('diary', () => {
 
   function getDiariesByUser(userId: string): Diary[] {
     return diaries.value.filter(d => d.ownerId === userId)
+  }
+
+  function getAllTagsFromDiaries(diaryList: Diary[]): string[] {
+    const tagSet = new Set<string>()
+    diaryList.forEach(d => {
+      if (d.tags && d.tags.length > 0) {
+        d.tags.forEach(tag => tagSet.add(tag))
+      }
+    })
+    return Array.from(tagSet).sort()
+  }
+
+  function getTagStats(diaryList: Diary[]): Record<string, number> {
+    const stats: Record<string, number> = {}
+    diaryList.forEach(d => {
+      if (d.tags && d.tags.length > 0) {
+        d.tags.forEach(tag => {
+          stats[tag] = (stats[tag] || 0) + 1
+        })
+      }
+    })
+    return stats
   }
 
   const publicDiaries = computed(() => {
@@ -748,6 +780,8 @@ export const useDiaryStore = defineStore('diary', () => {
     rewindState,
     getDecayLevel,
     getDiariesByUser,
+    getAllTagsFromDiaries,
+    getTagStats,
     archiveDiary,
     restoreDiary,
     addRepairRecord,

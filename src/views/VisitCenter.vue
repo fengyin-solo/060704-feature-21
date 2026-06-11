@@ -42,7 +42,30 @@ function getTombstoneName(styleId: string): string {
 
 function visitUser(userId: string) {
   userStore.startVisiting(userId)
-  router.push(`/visit/${userId}`)
+  
+  const query: Record<string, string> = {}
+  try {
+    const stored = localStorage.getItem('diaryWallFilters')
+    if (stored) {
+      const filters = JSON.parse(stored)
+      if (filters.state && filters.state !== 'all') {
+        query.state = filters.state
+      }
+      if (filters.tags && filters.tags.length > 0) {
+        query.tags = filters.tags.join(',')
+      }
+      if (filters.type && filters.type !== 'all') {
+        query.type = filters.type
+      }
+    }
+  } catch (e) {
+    // ignore storage errors
+  }
+  
+  router.push({
+    path: `/visit/${userId}`,
+    query: Object.keys(query).length > 0 ? query : undefined
+  })
 }
 
 onMounted(() => {
